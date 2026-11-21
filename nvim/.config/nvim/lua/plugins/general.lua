@@ -1,13 +1,9 @@
 return {
-  -- Tokyo Night theme
   {
     "folke/tokyonight.nvim",
-    config = function()
-      	-- Set theme later, to dynamically change with dark mode
-    	-- vim.cmd([[colorscheme tokyonight-day]])
-    end,
+    lazy = false,
+    priority = 1000,
   },
-
   -- Core autocompletion framework: nvim-cmp
   {
     "hrsh7th/nvim-cmp",
@@ -61,7 +57,7 @@ return {
               fallback()
             end
           end, { "i", "s" }),
-        }),
+        }), 
         -- Sources for completions
         sources = {
           { name = "nvim_lsp" },  -- language server completions
@@ -72,25 +68,41 @@ return {
       })
     end,
   },
-
-  -- Treesitter for enhanced syntax highlighting and indentation
+  -- Installs Tree-sitter parsers and query files.
+  -- Highlighting itself is enabled by config/treesitter.lua.
   {
     "nvim-treesitter/nvim-treesitter",
-    build = ":TSUpdate",  -- Automatically install and update parsers on install
-    config = function()
-      require("nvim-treesitter.configs").setup({
-        ensure_installed = { "json", "toml", "bash", "lua", "python", "cpp" },   -- Languages to install parsers for
-        highlight = { enable = true },                 -- Enable syntax highlighting
-        indent = { enable = true },                    -- Enable treesitter-based indentation
-      })
-    end,
+    lazy = false,
+    build = ":TSUpdate",
   },
-
   -- Git gutter signs showing added/removed/changed lines in sign column
   {
     "lewis6991/gitsigns.nvim",
     config = function()
-      require("gitsigns").setup()
+      local gitsigns = require("gitsigns")
+
+        gitsigns.setup({
+        attach_to_untracked = true,
+        on_attach = function(bufnr)
+          local function map(keys, fn, desc)
+            vim.keymap.set("n", keys, fn, {
+              buffer = bufnr,
+              desc = desc,
+            })
+          end
+  
+          map("]g", function()
+            gitsigns.nav_hunk("next")
+          end, "Next Git change")
+  
+          map("[g", function()
+            gitsigns.nav_hunk("prev")
+          end, "Previous Git change")
+  
+          map("<leader>gp", gitsigns.preview_hunk, "Preview Git change")
+          map("<leader>gdv", gitsigns.diffthis, "Diff current file")
+        end,
+      })
     end,
   },
 
@@ -100,6 +112,18 @@ return {
     config = function()
       require('telescope').setup{
         defaults = {
+        vimgrep_arguments = {
+          "rg",
+          "--color=never",
+          "--no-heading",
+          "--with-filename",
+          "--line-number",
+          "--column",
+          "--smart-case",
+          "--hidden", -- include hidden files
+          "--glob",
+          "!.git/", -- skip git internals
+        },
      	  find_command = { "fd", "--hidden" },
           file_ignore_patterns = { "_deps", "%.git/", "build/", "%.DS_Store" }
         },
@@ -116,6 +140,6 @@ return {
       vim.api.nvim_set_keymap('n', '<leader>fg', "<cmd>Telescope live_grep<cr>", opts) -- grep needs some engine to work with
       vim.api.nvim_set_keymap('n', '<leader>fb', "<cmd>Telescope buffers<cr>", opts)
       vim.api.nvim_set_keymap('n', '<leader>fh', "<cmd>Telescope help_tags<cr>", opts)
-    end
-  }
+    end,
+  },
 }
