@@ -1,6 +1,7 @@
+# OS and IDEs
 .DS_Store
+.idea
 
+# Installed extensions
 zsh-autosuggestions/
 zsh-syntax-highlighting/
-
-treesitter_parsers/
