@@ -30,5 +30,5 @@ zle -N zle-line-finish
 
 # Update theme colors on opening interactive shell in Alacritty window
 if [[ -n "$ALACRITTY_WINDOW_ID" ]]; then
-  ~/.local/bin/alacritty-theme
+  ~/.local/bin/update-alacritty-theme
 fi

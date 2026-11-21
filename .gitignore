@@ -2,3 +2,5 @@
 
 zsh-autosuggestions/
 zsh-syntax-highlighting/
+
+treesitter_parsers/

@@ -9,3 +9,4 @@
 for file in "$HOME/.config/zsh"/[0-9][0-9]-*.zsh(N); do
   source "$file"
 done
+alias dirvi-pipe='FORCE_COLOR=3 dirvi'
