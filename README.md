@@ -60,6 +60,6 @@ chmod +x setup.sh
 killall Finder
 ```
 
-#### Authenticate to GitHub
+### Authenticate to GitHub
 Set up SSH keys and PATs and save to ~/.my_secrets.
 
