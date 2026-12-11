@@ -14,7 +14,7 @@
 set -euo pipefail
 
 DOTFILES_DIR="$HOME/.dotfiles"
-STOW_PACKAGES=(gh nvim tmux zsh)
+STOW_PACKAGES=(gh nvim tmux zsh ghostty)
 
 # Only use colors when writing to a suitable terminal.
 if [[ -t 1 && -z "${NO_COLOR:-}" && "${TERM:-}" != "dumb" ]]; then
@@ -75,6 +75,7 @@ else
   for item in \
     "$HOME/.config/gh" \
     "$HOME/.config/nvim" \
+    "$HOME/.config/ghostty" \
     "$HOME/.config/zsh"; do
     if [[ -e "$item" || -L "$item" ]]; then
       REMOVE_CONFIGS+=("$item")
