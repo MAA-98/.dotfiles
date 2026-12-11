@@ -25,7 +25,6 @@ chmod +x debloat_mac.sh
 ## 3. Install brew and Brewfile apps 
 
 ```bash
-cd .dotfiles/scripts
 chmod +x install_brew.sh
 ./install_brew.sh
 ```

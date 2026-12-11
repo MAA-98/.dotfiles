@@ -123,13 +123,17 @@ success "Finished applying Stow packages."
 # Create ~/.my_secrets if missing and lock permissions down.
 SECRETS_FILE="$HOME/.my_secrets"
 
-if [[ ! -e "$SECRETS_FILE" ]]; then
-  echo "Creating empty $SECRETS_FILE"
-  touch "$SECRETS_FILE"
-  chmod 600 "$SECRETS_FILE"
+if [[ -e "$SECRETS_FILE" || -L "$SECRETS_FILE" ]]; then
+  info "$SECRETS_FILE already exists; leaving it unchanged."
 else
-  echo "$SECRETS_FILE already exists, skipping creation."
+  info "Creating empty $SECRETS_FILE"
+  (
+    umask 077
+    setopt noclobber
+    : > "$SECRETS_FILE"
+  )
+  success "Created $SECRETS_FILE with restricted permissions."
 fi
 
-echo "Restarting your shell to apply changes..."
+info "Starting a new login shell..."
 exec zsh -l
