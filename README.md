@@ -22,7 +22,7 @@ chmod +x debloat_mac.sh
 ./debloat_mac.sh
 ```
 
-## 3. Install brew and dependencies
+## 3. Install brew and Brewfile apps 
 
 ```bash
 cd .dotfiles/scripts
@@ -41,22 +41,15 @@ chmod +x setup.sh
 
 ### System Settings
 
-Rebind Caps Lock to Escape:
+#### Rebind Caps Lock to Escape:
 *System Settings>Keyboard>Keyboard Shortcuts…>Modifier Keys>Caps Lock Key>Escape*
 
-Show pathnames in Finder:
+#### Show pathnames in Finder:
 *FinderMenu>View>Show Path Bar & Show Menu Bar*
 
-For apps (e.g. Alacritty) to open new windows with cmd+n, not new tabs:
+#### Open new windows with cmd+n, not new tabs:
 *System Settings>Desktop & Dock>Windows - Prefer tabs when opening documents>Never*
 
-Download SF Mono for use in terminal at [Apple](https://developer.apple.com/fonts/).
-
-### Apps
-
-Download GitHub's `gh` CLIs:
-```shell
-brew install gh
-```
+#### Authenticate to GitHub
 Set up SSH keys and PATs and save to ~/.my_secrets.
 
