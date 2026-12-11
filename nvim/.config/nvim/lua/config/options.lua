@@ -15,7 +15,7 @@ vim.opt.softtabstop = 2
 -- vim.opt.smartindent = true
 vim.opt.termguicolors = true    -- for true color support
 vim.opt.updatetime = 300        -- Faster completion experience
-vim.opt.signcolumn = "yes"       -- Keep signcolumn visible for git 
+vim.opt.signcolumn = "yes"      -- Keep signcolumn visible for git 
 vim.opt.cursorline = true       -- Highlight current line
 
 -- Useful on macOS for Homebrew-installed tools
