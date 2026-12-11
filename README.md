@@ -50,6 +50,16 @@ chmod +x setup.sh
 #### Open new windows with cmd+n, not new tabs:
 *System Settings>Desktop & Dock>Windows - Prefer tabs when opening documents>Never*
 
+#### Add US keyboard
+*System Settings>Keyboard>Input Sources>English>US*
+
+#### Make hidden files automatically show in Finder: 
+
+```bash
+ defaults write com.apple.finder AppleShowAllFiles -bool true
+killall Finder
+```
+
 #### Authenticate to GitHub
 Set up SSH keys and PATs and save to ~/.my_secrets.
 
