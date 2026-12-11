@@ -52,6 +52,10 @@ chmod +x setup.sh
 #### Add US keyboard
 *System Settings>Keyboard>Input Sources>English>US*
 
+#### Increase Lock Screen Timeout
+*System Settings>Lock Screen>Turn display off on battery when inactive>For 10 mins*
+*Turn display off on power adapter when inactive>For 20 mins*
+
 #### Make hidden files automatically show in Finder: 
 
 ```bash
