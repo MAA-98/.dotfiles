@@ -26,8 +26,8 @@ chmod +x debloat_mac.sh
 
 ```bash
 cd .dotfiles/scripts
-chmod +x install_deps.sh
-./install_deps.sh
+chmod +x install_brew.sh
+./install_brew.sh
 ```
 
 ## Run setup.sh script

@@ -10,14 +10,12 @@ set -euo pipefail
 DOTFILES_DIR="$HOME/.dotfiles"
 
 ## Get GNU Stow
-
 if ! command -v stow >/dev/null 2>&1; then
   echo "GNU Stow is not installed. Install it first (e.g. brew install stow)."
   exit 1
 fi
 
 ## Clean repo
-
 if [[ ! -d "$DOTFILES_DIR" ]]; then
   echo "Dotfiles repo not found at: $DOTFILES_DIR"
   exit 1
