@@ -5,53 +5,120 @@
 # - if doesn't exist, creates ~/.my_secrets with restricted permissions
 # - restarts the shell
 
+# Bootstrap shell config using GNU Stow.
+# - asks before removing existing configuration paths
+# - applies the selected Stow packages
+# - creates ~/.my_secrets if missing
+# - starts a new login shell
+
 set -euo pipefail
 
 DOTFILES_DIR="$HOME/.dotfiles"
+STOW_PACKAGES=(gh nvim tmux zsh)
+
+# Only use colors when writing to a suitable terminal.
+if [[ -t 1 && -z "${NO_COLOR:-}" && "${TERM:-}" != "dumb" ]]; then
+  BLUE=$'\033[34m'
+  GREEN=$'\033[32m'
+  YELLOW=$'\033[33m'
+  RED=$'\033[31m'
+  RESET=$'\033[0m'
+else
+  BLUE=''
+  GREEN=''
+  YELLOW=''
+  RED=''
+  RESET=''
+fi
+
+info()    { printf '%s%s%s\n' "$BLUE" "$*" "$RESET"; }
+success() { printf '%s%s%s\n' "$GREEN" "$*" "$RESET"; }
+warning() { printf '%s%s%s\n' "$YELLOW" "$*" "$RESET"; }
+error()   { printf '%s%s%s\n' "$RED" "$*" "$RESET" >&2; }
 
 ## Get GNU Stow
 if ! command -v stow >/dev/null 2>&1; then
-  echo "GNU Stow is not installed. Install it first (e.g. brew install stow)."
+  error "GNU Stow is not installed or not on PATH."
+  error "Install it first, for example: brew install stow"
   exit 1
 fi
 
-## Clean repo
 if [[ ! -d "$DOTFILES_DIR" ]]; then
-  echo "Dotfiles repo not found at: $DOTFILES_DIR"
+  error "Dotfiles repo not found at: $DOTFILES_DIR"
   exit 1
 fi
+
+for package in "${STOW_PACKAGES[@]}"; do
+  if [[ ! -d "$DOTFILES_DIR/$package" ]]; then
+    error "Stow package not found: $DOTFILES_DIR/$package"
+    exit 1
+  fi
+done
+
 cd "$DOTFILES_DIR"
 
-# Remove conflicting files in home directory
-echo "Removing conflicting existing home paths..."
-rm -f "$HOME/.zshrc"
-rm -f "$HOME/.zprofile"
-rm -f "$HOME/.tmux.conf"
 
-# Remove confliciting binaries
-echo "Removing conflicting existing binary paths..."
-rm -f "$HOME/.local/bin/update-alacritty-theme"
+REMOVE_FILES=()
+REMOVE_CONFIGS=()
 
-# Remove .config symlink if it exists.
-# Do not remove ~/.config if it is a real directory.
+for item in "$HOME/.zshrc" "$HOME/.zprofile" "$HOME/.tmux.conf"; do
+  if [[ -e "$item" || -L "$item" ]]; then
+    REMOVE_FILES+=("$item")
+  fi
+done
+
 if [[ -L "$HOME/.config" ]]; then
-  rm "$HOME/.config"
+  # Removing the symlink does not delete its target. Do not traverse it
+  # to collect its children for deletion.
+  REMOVE_FILES+=("$HOME/.config")
+else
+  for item in \
+    "$HOME/.config/gh" \
+    "$HOME/.config/nvim" \
+    "$HOME/.config/zsh"; do
+    if [[ -e "$item" || -L "$item" ]]; then
+      REMOVE_CONFIGS+=("$item")
+    fi
+  done
 fi
 
-# Remove any previous conflicting config so Stow can recreate it.
-rm -rf "$HOME/.config/alacritty"
-rm -rf "$HOME/.config/gh"
-rm -rf "$HOME/.config/nvim"
-rm -rf "$HOME/.config/zsh"
+if (( ${#REMOVE_FILES[@]} + ${#REMOVE_CONFIGS[@]} > 0 )); then
+  warning "The following existing paths will be permanently removed:"
+  for item in "${REMOVE_FILES[@]}" "${REMOVE_CONFIGS[@]}"; do
+    printf '  %s\n' "$item"
+  done
 
-## Add symlinks
+  warning "Config directories will be removed recursively."
+  if [[ -L "$HOME/.config" ]]; then
+    warning "~/.config is a symlink. Removing it leaves its target intact,"
+    warning "but disconnects all configurations accessible through it."
+  fi
 
-STOW_PACKAGES=(alacritty bin gh nvim tmux zsh)
-echo "Applying stow packages: ${STOW_PACKAGES[*]}"
-stow -t "$HOME" --restow "${STOW_PACKAGES[@]}"
-echo "Finished applying stow packages."
+  if [[ -t 0 ]] &&
+     read -r "answer?Remove these paths and continue? [y/N] " &&
+     [[ "$answer" == [yY] || "$answer" == [yY][eE][sS] ]]; then
+    for item in "${REMOVE_FILES[@]}"; do
+      info "Removing $item ..."
+      rm -f -- "$item"
+    done
 
-## Add .my_secrets
+    for item in "${REMOVE_CONFIGS[@]}"; do
+      info "Removing $item ..."
+      rm -rf -- "$item"
+    done
+
+    success "Existing paths removed."
+  else
+    warning "Cancelled. No paths were removed by this script."
+    exit 1
+  fi
+else
+  info "No existing paths to remove."
+fi
+
+info "Applying Stow packages: ${STOW_PACKAGES[*]}"
+stow --target="$HOME" --no-folding --restow "${STOW_PACKAGES[@]}"
+success "Finished applying Stow packages."
 
 # Create ~/.my_secrets if missing and lock permissions down.
 SECRETS_FILE="$HOME/.my_secrets"
