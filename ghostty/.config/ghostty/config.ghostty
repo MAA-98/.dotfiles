@@ -1,0 +1,4 @@
+background-opacity = 0.95
+font-size = 12
+theme = light:custom-light,dark:custom-dark
+font-thicken = true
