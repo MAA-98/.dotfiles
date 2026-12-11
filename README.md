@@ -1,20 +1,20 @@
 # Set up 
 
-## 0. From factory settings:
+### Install dev tools:
 
 Install basic developer tools:
 ```bash
 xcode-select --install
 ```
 
-## 1. Clone .dotfiles
+### Clone .dotfiles:
 
 ```bash
 cd ~
 git clone https://github.com/MAA-98/.dotfiles
 ```
 
-## 2. Run debloat_mac.sh script
+### Run minimal dock and stock apps:
 
 ```bash
 cd ~/.dotfiles/scripts
@@ -22,14 +22,14 @@ chmod +x debloat_mac.sh
 ./debloat_mac.sh
 ```
 
-## 3. Install brew and Brewfile apps 
+### Install brew and Brewfile apps: 
 
 ```bash
 chmod +x install_brew.sh
 ./install_brew.sh
 ```
 
-## Run setup.sh script
+### Symlink configs
 
 ```bash
 chmod +x setup.sh
